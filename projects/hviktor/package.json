@@ -34,7 +34,8 @@
   },
   "peerDependencies": {
     "@angular/common": ">=17.3.0 <23.0.0",
-    "@angular/core": ">=17.3.0 <23.0.0"
+    "@angular/core": ">=17.3.0 <23.0.0",
+    "@angular/forms": ">=17.3.0 <23.0.0"
   },
   "schematics": "./schematics/collection.json",
   "ng-add": {

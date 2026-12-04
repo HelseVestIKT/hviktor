@@ -63,10 +63,13 @@ jobs:
       - name: Build library
         run: npm run build:lib
 
-      # Tarball i stedet for file:, så pakken bruker Angular 17 fra testappen
-      - name: Pack library
-        working-directory: dist/hviktor-lib
-        run: npm pack --pack-destination ../../compat/angular-17
+      # Appen kopieres ut av repoet, så pakker den mangler ikke hentes fra
+      # Angular 22 i rot-node_modules. Tarball i stedet for file: av samme grunn.
+      - name: Prepare Angular 17.3-app
+        run: |
+          cp -r compat/angular-17 "$RUNNER_TEMP/angular-17"
+          cd dist/hviktor-lib
+          npm pack --pack-destination "$RUNNER_TEMP/angular-17"
 
       # Angular 17 støtter Node 18.13+ og 20.9+
       - name: Setup Node.js 20
@@ -75,11 +78,11 @@ jobs:
           node-version: "20"
 
       - name: Install Angular 17.3-app
-        working-directory: compat/angular-17
+        working-directory: ${{ runner.temp }}/angular-17
         run: npm install --no-audit --no-fund ./helsevestikt-hviktor-angular-*.tgz
 
       - name: Build Angular 17.3-app
-        working-directory: compat/angular-17
+        working-directory: ${{ runner.temp }}/angular-17
         run: npx ng build
 
   # e2e:
