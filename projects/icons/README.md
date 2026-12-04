@@ -4,7 +4,7 @@ En samling med 900+ Angular-ikoner basert på NAV Aksel.
 
 ## Installasjon
 
-Krever Angular `>=20.0.0 <23.0.0` (Angular 20–22). For Angular 17–19 kan `@helsevestikt/hviktor-angular` brukes uten ikonpakken.
+Krever Angular `>=20.0.0 <23.0.0` (Angular 20–22). For Angular 17.3–19 kan `@helsevestikt/hviktor-angular` brukes uten ikonpakken.
 
 ```bash
 npm install @helsevestikt/hviktor-icons
