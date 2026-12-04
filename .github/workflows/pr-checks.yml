@@ -1,4 +1,5 @@
-# Kjører lint, test, build og E2E på biblioteket ved pull requests til main
+# Kjører lint, test, build og E2E på biblioteket ved pull requests til main,
+# og bygger en testapp på Angular 17.3 (compat/angular-17) med den ferdigbygde pakken
 
 name: PR Quality Gate
 
@@ -40,6 +41,46 @@ jobs:
 
       - name: Build icons
         run: npm run build:icons
+
+  angular-17:
+    name: Bygg med Angular 17.3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "package-lock.json"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build library
+        run: npm run build:lib
+
+      # Tarball i stedet for file:, så pakken bruker Angular 17 fra testappen
+      - name: Pack library
+        working-directory: dist/hviktor-lib
+        run: npm pack --pack-destination ../../compat/angular-17
+
+      # Angular 17 støtter Node 18.13+ og 20.9+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Angular 17.3-app
+        working-directory: compat/angular-17
+        run: npm install --no-audit --no-fund ./helsevestikt-hviktor-angular-*.tgz
+
+      - name: Build Angular 17.3-app
+        working-directory: compat/angular-17
+        run: npx ng build
 
   # e2e:
   #   name: E2E Tests

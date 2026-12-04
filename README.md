@@ -29,7 +29,7 @@ Hviktor Angular inneholder Angular komponenter og direktiver som bygger på desi
 
 - Node.js `^22.22.3 || ^24.15.0 || >=26.0.0` for utvikling i dette repoet
 - npm 10+
-- Angular 17–22 for biblioteket; dette repoet bruker Angular 22
+- Angular 17.3–22 for biblioteket; dette repoet bruker Angular 22. PR-sjekken bygger en testapp på Angular 17.3 (`compat/angular-17`), så API-er fra nyere Angular blir oppdaget. Se [compat/angular-17/README.md](compat/angular-17/README.md).
 
 ## Struktur
 
