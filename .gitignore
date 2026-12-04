@@ -53,3 +53,9 @@ Thumbs.db
 /playwright/.cache/
 
 .cache/
+# Kompatibilitetstester (compat/) – installeres og bygges i CI
+/compat/*/node_modules
+/compat/*/dist
+/compat/*/.angular
+/compat/*/package-lock.json
+/compat/*/*.tgz

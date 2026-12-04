@@ -21,7 +21,7 @@ Dette installerer pakken og setter opp prosjektet automatisk:
 - Spør om du vil installere og konfigurere **Tailwind CSS**. (default: Yes). Anbefales for best mulig utvikleropplevelse. Alle demoene på [hviktor.no](https://hviktor.no/) bruker Tailwind, så det kan være lurt å ha det installert for å følge eksemplene. Med Tailwind v4 legges også `tailwind.css` inn, så temaets farger blir Tailwind-klasser (se [Tailwind CSS](#tailwind-css)). Svarer du nei, legges Tailwind-importene inn utkommentert, klare til bruk senere.
 - Spør om du vil installere **@helsevestikt/hviktor-icons** (default: Yes). Installerer ikonpakken i samme versjon som `hviktor-angular`. Ikonene importeres som Angular-komponenter der de brukes.
 
-**Angular 17–19:** `@helsevestikt/hviktor-icons` krever Angular 20–22. Bruk `ng add @helsevestikt/hviktor-angular --no-icons` for å hoppe over ikonpakken på disse versjonene. Hviktor Angular kan brukes uten ikonpakken.
+**Angular 17.3–19:** `@helsevestikt/hviktor-icons` krever Angular 20 eller nyere. Bruk `ng add @helsevestikt/hviktor-angular --no-icons` for å hoppe over ikonpakken på disse versjonene. Hviktor Angular kan brukes uten ikonpakken.
 
 ### Manuelt oppsett
 
@@ -168,7 +168,9 @@ Se [hviktor.no](https://hviktor.no/) for tilgjengelige komponenter, eksempler og
 
 ## Krav
 
-- Angular 17–22
+- Angular 17.3 eller nyere (17.3–22). Angular 17.0–17.2 støttes ikke, fordi pakken bruker `model()`, `output()` og signal-inputs med `transform`.
+- `"skipLibCheck": true` i `tsconfig.json`. Typefilene til `@digdir/designsystemet-web` og `@u-elements/*` importerer typer fra React, Preact, Svelte, Vue, Qwik og Solid, og uten `skipLibCheck` feiler bygget med f.eks. `Cannot find module 'preact'`. Prosjekter laget med `ng new` har dette fra før.
+- `@helsevestikt/hviktor-icons` krever Angular 20 eller nyere. På Angular 17.3–19 kan `hviktor-angular` brukes uten ikonpakken.
 - Node.js-versjonen som kreves av den installerte Angular-versjonen; med Angular 22 kreves Node `^22.22.3 || ^24.15.0 || >=26.0.0`
 
 ## Endringslogg
