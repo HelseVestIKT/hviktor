@@ -4,6 +4,27 @@ Alle vesentlige endringer i `@helsevestikt/hviktor-angular` og `@helsevestikt/hv
 
 Formatet følger [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) og prosjektet bruker [Semantic Versioning](https://semver.org/).
 
+## [0.5.3] – 2026-12-04
+
+### @helsevestikt/hviktor-angular
+
+#### Added
+
+- README beskriver kravene: Angular 17.3 eller nyere, `"skipLibCheck": true` i `tsconfig.json` (typefilene til `@digdir/designsystemet-web` og `@u-elements/*` importerer typer fra React, Preact, Svelte, Vue, Qwik og Solid), og at `@helsevestikt/hviktor-icons` krever Angular 20 eller nyere.
+
+#### Changed
+
+- **Breaking:** Krever nå Angular 17.3 eller nyere (`peerDependencies`: `>=17.3.0 <23.0.0`). Angular 17.0–17.2 har aldri fungert, fordi pakken bruker `model()`, `output()` og signal-inputs med `transform`, som krever 17.2 eller nyere.
+
+#### Fixed
+
+- Tabs: Pakken bygger igjen på Angular 17.3–18. `HviTabs` brukte `linkedSignal` og `afterRenderEffect` fra Angular 19. Siden hele pakken ligger i én fil, feilet bygget med `export 'linkedSignal' … was not found in '@angular/core'` også i apper som ikke bruker Tabs. Tabs virker som før: valgt fane følger `value`/`defaultValue` og kan endres av brukeren.
+- `@angular/forms` er lagt til i `peerDependencies`. Pakken importerer fra `@angular/forms`, men oppga det ikke som avhengighet.
+
+### @helsevestikt/hviktor-icons
+
+Ingen endringer i denne versjonen.
+
 ## [0.5.2] – 2026-11-19
 
 ### @helsevestikt/hviktor-angular
