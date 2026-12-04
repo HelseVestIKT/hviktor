@@ -1,13 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  afterRenderEffect,
   Component,
+  computed,
   contentChildren,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   input,
-  linkedSignal,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import '@u-elements/u-tabs';
@@ -54,7 +54,7 @@ import { HviTab } from './tab.component';
     <u-tabs class="ds-tabs">
       <u-tablist #tabList [attr.aria-label]="ariaLabel()" (click)="onTabClick($event)">
         @for (tab of tabs(); track tab.value) {
-          <u-tab [attr.data-value]="tab.value">
+          <u-tab [attr.data-value]="tab.value" [selected]="tab.value === selected()">
             <ng-container [ngTemplateOutlet]="tab.templateRef" />
           </u-tab>
         }
@@ -92,17 +92,33 @@ export class HviTabs {
   /** Sendes når brukeren velger en annen fane. */
   readonly valueChange = output<string>();
 
-  /** Valgt fane: følger `value`, og oppdateres når brukeren klikker. */
-  private readonly selected = linkedSignal(() => this.value() ?? this.defaultValue());
+  /**
+   * Startverdien for valgt fane: `value`, ellers `defaultValue`. Et nytt objekt betyr at
+   * verdien er endret utenfra, og at et tidligere valg fra brukeren ikke gjelder lenger.
+   */
+  private readonly source = computed(() => ({ value: this.value() ?? this.defaultValue() }), {
+    equal: (a, b) => a.value === b.value,
+  });
 
-  constructor() {
-    // Hold u-tabs i synk med valgt fane, også når fanene endres.
-    afterRenderEffect(() => {
-      this.tabs();
-      const value = this.selected();
-      if (value !== undefined) this.select(value);
-    });
-  }
+  /** Fanen brukeren sist klikket på, og hvilken startverdi den overstyrer. */
+  private readonly userSelection = signal<{
+    source: { value: string | undefined };
+    value: string;
+  } | null>(null);
+
+  /**
+   * Valgt fane: følger `value`/`defaultValue`, og oppdateres når brukeren klikker.
+   * Endres `value` eller `defaultValue` etterpå, er det den nye verdien som gjelder.
+   *
+   * Skrevet uten `linkedSignal` og `afterRenderEffect` slik at pakken virker på Angular 17.3.
+   * Valgt fane settes med `[selected]` på `u-tab` i malen; `selected = false` gjør ingenting
+   * i u-tabs, mens `true` velger fanen og viser riktig panel.
+   */
+  protected readonly selected = computed(() => {
+    const source = this.source();
+    const user = this.userSelection();
+    return user?.source === source ? user.value : source.value;
+  });
 
   protected onTabClick(event: Event): void {
     const tab = (event.target as Element).closest('u-tab');
@@ -111,15 +127,7 @@ export class HviTabs {
     const value = tab.getAttribute('data-value');
     if (value === null || value === this.selected()) return;
 
-    this.selected.set(value);
+    this.userSelection.set({ source: this.source(), value });
     this.valueChange.emit(value);
-  }
-
-  private select(value: string): void {
-    const tab = Array.from(this.tabList().nativeElement.children).find(
-      (el) => el.getAttribute('data-value') === value,
-    ) as (HTMLElement & { selected: boolean }) | undefined;
-
-    if (tab && !tab.selected) tab.selected = true;
   }
 }
