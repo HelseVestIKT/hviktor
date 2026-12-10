@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import type { HviColor } from '../colors';
 
 /**
  * @summary
@@ -34,14 +35,5 @@ export class HviTag {
   @Input() size?: 'sm' | 'md' | 'lg';
 
   /** The color theme of the tag */
-  @Input() color?:
-    | 'neutral'
-    | 'danger'
-    | 'warning'
-    | 'info'
-    | 'success'
-    | 'accent'
-    | 'brand1'
-    | 'brand2'
-    | 'brand3';
+  @Input() color?: HviColor;
 }

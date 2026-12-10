@@ -1,8 +1,15 @@
 import { Component } from '@angular/core';
-import { HviBadge, HviBadgePosition, HviButton, HviTag } from '@helsevestikt/hviktor-angular';
+import {
+  HviBadge,
+  HviBadgePosition,
+  HviButton,
+  HviColor,
+  HviTag,
+} from '@helsevestikt/hviktor-angular';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared';
 
 import { BadgeBaseVariantExampleSource } from './code-examples/badge.base-variant.example.source';
+import { BadgeFargeFraVariabelExampleSource } from './code-examples/badge.farge-fra-variabel.example.source';
 import { BadgeMedPosisjoneringExampleSource } from './code-examples/badge.med-posisjonering.example.source';
 import { BadgeStatusIndikatorExampleSource } from './code-examples/badge.status-indikator.example.source';
 import { BadgeStorrelserExampleSource } from './code-examples/badge.storrelser.example.source';
@@ -81,6 +88,23 @@ import { BadgeTintedVariantExampleSource } from './code-examples/badge.tinted-va
           </button>
         </div>
       </app-demo-section>
+      <app-demo-section
+        title="Farge fra variabel"
+        description="Når fargen bestemmes i koden, for eksempel ut fra et antall, kan du bruke typen HviColor fra pakken. Da sjekker TypeScript at verdien er en gyldig farge, og du slipper å skrive alle fargene selv. HviMainColor (accent, brand1–3, neutral) og HviSeverityColor (info, success, warning, danger) finnes også hvis du bare vil tillate en av gruppene."
+        [code]="fargeFraVariabelCode"
+      >
+        <div class="flex flex-wrap items-center gap-4" role="group">
+          @for (innboks of innbokser; track innboks.navn) {
+            <span class="flex items-center gap-2">
+              {{ innboks.navn }}
+              <hvi-badge
+                [color]="antallFarge(innboks.antall)"
+                count="{{ innboks.antall }}"
+              ></hvi-badge>
+            </span>
+          }
+        </div>
+      </app-demo-section>
     </app-demo-page>
   `,
 })
@@ -92,4 +116,17 @@ export class BadgeDemoComponent {
   readonly statusIndikatorCode = BadgeStatusIndikatorExampleSource;
   readonly medPosisjoneringCode = BadgeMedPosisjoneringExampleSource;
   readonly tilgjengeligNavnCode = BadgeTilgjengeligNavnExampleSource;
+  readonly fargeFraVariabelCode = BadgeFargeFraVariabelExampleSource;
+
+  readonly innbokser = [
+    { navn: 'Meldinger', antall: 12 },
+    { navn: 'Oppgaver', antall: 3 },
+    { navn: 'Arkiv', antall: 0 },
+  ];
+
+  antallFarge(antall: number): HviColor {
+    if (antall > 9) return 'danger';
+    if (antall > 0) return 'warning';
+    return 'neutral';
+  }
 }

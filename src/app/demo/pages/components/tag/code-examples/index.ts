@@ -1,4 +1,6 @@
 // Auto-generated - do not edit manually
+export * from './tag.farge-fra-variabel.example';
+export * from './tag.farge-fra-variabel.example.source';
 export * from './tag.farger.example';
 export * from './tag.farger.example.source';
 export * from './tag.storrelser.example';

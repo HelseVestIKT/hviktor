@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import type { HviColor } from '../colors';
 
 /**
  * @summary
@@ -41,14 +42,5 @@ export class HviBadge {
   @Input() count?: string;
 
   /** The color theme of the badge */
-  @Input() color?:
-    | 'neutral'
-    | 'danger'
-    | 'warning'
-    | 'info'
-    | 'success'
-    | 'accent'
-    | 'brand1'
-    | 'brand2'
-    | 'brand3';
+  @Input() color?: HviColor;
 }

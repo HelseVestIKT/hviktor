@@ -18,6 +18,12 @@ export const TagExamplesManifest = [
     className: 'TagFargerExampleComponent',
     sourceExport: 'TagFargerExampleSource',
   },
+  {
+    slug: 'farge-fra-variabel',
+    title: 'Farge fra variabel',
+    className: 'TagFargeFraVariabelExampleComponent',
+    sourceExport: 'TagFargeFraVariabelExampleSource',
+  },
 ] as const;
 
-export type TagExampleSlug = 'varianter' | 'storrelser' | 'farger';
+export type TagExampleSlug = 'varianter' | 'storrelser' | 'farger' | 'farge-fra-variabel';
