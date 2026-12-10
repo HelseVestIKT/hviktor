@@ -36,6 +36,12 @@ export const BadgeExamplesManifest = [
     className: 'BadgeTilgjengeligNavnExampleComponent',
     sourceExport: 'BadgeTilgjengeligNavnExampleSource',
   },
+  {
+    slug: 'farge-fra-variabel',
+    title: 'Farge fra variabel',
+    className: 'BadgeFargeFraVariabelExampleComponent',
+    sourceExport: 'BadgeFargeFraVariabelExampleSource',
+  },
 ] as const;
 
 export type BadgeExampleSlug =
@@ -44,4 +50,5 @@ export type BadgeExampleSlug =
   | 'storrelser'
   | 'status-indikator'
   | 'med-posisjonering'
-  | 'tilgjengelig-navn';
+  | 'tilgjengelig-navn'
+  | 'farge-fra-variabel';
