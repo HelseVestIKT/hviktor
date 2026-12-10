@@ -1,8 +1,15 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HviAlert, HviButton, HviFileUpload, HviParagraph } from '@helsevestikt/hviktor-angular';
+import {
+  HviAlert,
+  HviButton,
+  HviFileUpload,
+  HviLink,
+  HviParagraph,
+} from '@helsevestikt/hviktor-angular';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared';
 
+import { FileUploadEgendefinerteTeksterExampleSource } from './code-examples/file-upload.egendefinerte-tekster.example.source';
 import { FileUploadFeilmeldingExampleSource } from './code-examples/file-upload.feilmelding.example.source';
 import { FileUploadFlereFilerExampleSource } from './code-examples/file-upload.flere-filer.example.source';
 import { FileUploadGrunnleggendeExampleSource } from './code-examples/file-upload.grunnleggende.example.source';
@@ -20,13 +27,16 @@ import { FileUploadSendeFileneTilEtApiExampleSource } from './code-examples/file
     HviParagraph,
     ReactiveFormsModule,
     HviAlert,
+    HviLink,
   ],
   template: `
     <app-demo-page componentId="file-upload">
       <hvi-alert class="mb-6"
-        >FileUpload er under utvikling og foreløpig ikke tilgjengelig i
-        <code>@helsevestikt/hviktor-angular</code>
-      </hvi-alert>
+        >FileUpload er under utvikling hos
+        <a hviLink href="https://designsystemet.no" target="_blank" rel="noopener noreferrer"
+          >Designsystemet</a
+        >. Dette er vår egen variant, laget med stilene deres.</hvi-alert
+      >
       <!-- Grunnleggende -->
       <app-demo-section
         title="Grunnleggende"
@@ -49,6 +59,22 @@ import { FileUploadSendeFileneTilEtApiExampleSource } from './code-examples/file
         <hvi-file-upload
           label="Last opp profilbilde"
           dropzoneDescription="Bildet vises for andre brukere i løsningen"
+        />
+      </app-demo-section>
+
+      <!-- Egendefinerte tekster -->
+      <app-demo-section
+        title="Egendefinerte tekster"
+        [code]="egendefinerteTeksterCode"
+        description="Med dropzoneText bytter du teksten i området, og med dropzoneActiveText teksten som vises mens brukeren drar filer over det. Standard er «Dra filen hit» og «Slipp filen her», eller «Dra filene hit» og «Slipp filene her» med multiple. Med buttonText bytter du teksten på knappen. Dra-og-slipp-teksten er bare synlig tekst og leses ikke opp av skjermlesere når feltet får fokus."
+      >
+        <hvi-file-upload
+          label="Last opp henvisning"
+          description="Filen må være i pdf-format"
+          accept=".pdf"
+          dropzoneText="Dra henvisningen hit"
+          dropzoneActiveText="Slipp henvisningen her"
+          buttonText="Velg henvisning"
         />
       </app-demo-section>
 
@@ -111,6 +137,7 @@ import { FileUploadSendeFileneTilEtApiExampleSource } from './code-examples/file
 export class FileUploadDemoComponent {
   readonly grunnleggendeCode = FileUploadGrunnleggendeExampleSource;
   readonly medBeskrivelseCode = FileUploadMedBeskrivelseExampleSource;
+  readonly egendefinerteTeksterCode = FileUploadEgendefinerteTeksterExampleSource;
   readonly flereFilerCode = FileUploadFlereFilerExampleSource;
   readonly feilmeldingCode = FileUploadFeilmeldingExampleSource;
   readonly sendeFileneTilEtApiCode = FileUploadSendeFileneTilEtApiExampleSource;

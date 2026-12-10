@@ -62,9 +62,13 @@ function formatFileSize(bytes: number): string {
  *
  * Komponenten kombinerer et område for å dra og slippe filer med en vanlig filvelger.
  * Den usynlige `<input type="file">` dekker hele området, så brukeren kan både klikke
- * og slippe filer der. Området markeres når en fil dras over det.
+ * og slippe filer der. Området markeres når en fil dras over det, og teksten endres fra
+ * «Dra filen hit» til «Slipp filen her».
  *
- * Valgte filer vises i en liste under området, med en knapp for å fjerne hver fil.
+ * Dra-og-slipp-teksten er bare synlig tekst. Den er ikke koblet til inputen med
+ * `aria-describedby`, fordi den ikke er relevant for skjermleser- og tastaturbrukere.
+ *
+ * Valgte filer vises i en liste under området, med en «Fjern»-knapp for hver fil.
  * Med `multiple` legges nye filer til de som allerede er valgt. Uten `multiple` erstatter
  * en ny fil den forrige. Skjermlesere får beskjed når filer legges til eller fjernes.
  *
@@ -182,8 +186,9 @@ function formatFileSize(bytes: number): string {
         @if (isFull()) {
           <p class="ds-paragraph" hviFieldDescription>Du kan ikke laste opp flere filer</p>
         } @else {
-          <p class="ds-paragraph" hviFieldDescription>
-            {{ dragOver() ? 'Slipp for å legge til' : effectiveDropzoneText() }}
+          <!-- Ikke hviFieldDescription: dra-og-slipp er bare relevant for seende brukere. -->
+          <p class="ds-paragraph">
+            {{ dragOver() ? effectiveDropzoneActiveText() : effectiveDropzoneText() }}
           </p>
           @if (dropzoneDescription()) {
             <p class="ds-paragraph" hviFieldDescription>{{ dropzoneDescription() }}</p>
@@ -233,7 +238,6 @@ function formatFileSize(bytes: number): string {
                   type="button"
                   variant="tertiary"
                   size="sm"
-                  icon
                   class="hvi-file-upload__remove"
                   [ariaLabel]="'Fjern ' + file.name"
                   (click)="removeFile(file)"
@@ -244,6 +248,7 @@ function formatFileSize(bytes: number): string {
                       d="M6.53 5.47a.75.75 0 0 0-1.06 1.06L10.94 12l-5.47 5.47a.75.75 0 1 0 1.06 1.06L12 13.06l5.47 5.47a.75.75 0 1 0 1.06-1.06L13.06 12l5.47-5.47a.75.75 0 0 0-1.06-1.06L12 10.94z"
                     />
                   </svg>
+                  Fjern
                 </button>
               }
             </li>
@@ -264,8 +269,14 @@ export class HviFileUpload implements ControlValueAccessor {
   /** Hjelpetekst under ledeteksten, f.eks. tillatte filtyper og maks størrelse. */
   readonly description = input<string>();
 
-  /** Teksten i slippområdet. Standard er «Slipp fil her», eller «Slipp filer her» med `multiple`. */
+  /** Teksten i slippområdet. Standard er «Dra filen hit», eller «Dra filene hit» med `multiple`. */
   readonly dropzoneText = input<string>();
+
+  /**
+   * Teksten i slippområdet mens brukeren drar filer over det.
+   * Standard er «Slipp filen her», eller «Slipp filene her» med `multiple`.
+   */
+  readonly dropzoneActiveText = input<string>();
 
   /** Ekstra beskrivelse inni slippområdet, under `dropzoneText`. */
   readonly dropzoneDescription = input<string>();
@@ -323,7 +334,11 @@ export class HviFileUpload implements ControlValueAccessor {
   readonly inputId = computed(() => this.id() ?? `hvi-file-upload-${this.uniqueId}`);
 
   protected readonly effectiveDropzoneText = computed(
-    () => this.dropzoneText() ?? (this.multiple() ? 'Slipp filer her' : 'Slipp fil her'),
+    () => this.dropzoneText() ?? (this.multiple() ? 'Dra filene hit' : 'Dra filen hit'),
+  );
+
+  protected readonly effectiveDropzoneActiveText = computed(
+    () => this.dropzoneActiveText() ?? (this.multiple() ? 'Slipp filene her' : 'Slipp filen her'),
   );
 
   protected readonly effectiveButtonText = computed(

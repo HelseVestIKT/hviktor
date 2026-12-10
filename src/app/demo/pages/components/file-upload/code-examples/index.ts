@@ -1,4 +1,6 @@
 // Auto-generated - do not edit manually
+export * from './file-upload.egendefinerte-tekster.example';
+export * from './file-upload.egendefinerte-tekster.example.source';
 export * from './file-upload.feilmelding.example';
 export * from './file-upload.feilmelding.example.source';
 export * from './file-upload.flere-filer.example';
