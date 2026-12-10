@@ -13,6 +13,12 @@ export const FileUploadExamplesManifest = [
     sourceExport: 'FileUploadMedBeskrivelseExampleSource',
   },
   {
+    slug: 'egendefinerte-tekster',
+    title: 'Egendefinerte tekster',
+    className: 'FileUploadEgendefinerteTeksterExampleComponent',
+    sourceExport: 'FileUploadEgendefinerteTeksterExampleSource',
+  },
+  {
     slug: 'flere-filer',
     title: 'Flere filer',
     className: 'FileUploadFlereFilerExampleComponent',
@@ -33,4 +39,9 @@ export const FileUploadExamplesManifest = [
 ] as const;
 
 export type FileUploadExampleSlug =
-  'grunnleggende' | 'med-beskrivelse' | 'flere-filer' | 'feilmelding' | 'sende-filene-til-et-api';
+  | 'grunnleggende'
+  | 'med-beskrivelse'
+  | 'egendefinerte-tekster'
+  | 'flere-filer'
+  | 'feilmelding'
+  | 'sende-filene-til-et-api';
