@@ -1,90 +1,90 @@
 // Auto-generated - do not edit manually
 export const TableKolonnefiltreringExampleSource = `import { Component } from '@angular/core';
-import { HviButton, HviMultiSelect, HviTable } from '@helsevestikt/hviktor-angular';
+import {
+  HviButton,
+  HviSuggestionMultiple,
+  HviTable,
+  HviTableScroll,
+} from '@helsevestikt/hviktor-angular';
+
+/** Samme tomme liste hver gang, så Suggestion ikke får en ny verdi ved hver endringsdeteksjon. */
+const INGEN_VALGT: string[] = [];
 
 @Component({
   selector: 'app-table-kolonnefiltrering-example',
   standalone: true,
-  imports: [HviButton, HviMultiSelect, HviTable],
+  imports: [HviButton, HviSuggestionMultiple, HviTable, HviTableScroll],
   template: \`
-    <p class="ds-paragraph mb-2" role="status" aria-live="polite" aria-atomic="true">
-      Viser {{ colFilterTable.totalFilteredRecords() }} av {{ colFilterTable.totalRecords() }} rader
-    </p>
-    <table
-      hviTable
-      id="filter-tabell"
-      [value]="data"
-      [columns]="['navn', 'epost', 'avdeling', 'stilling']"
-      zebra
-      #colFilterTable="hviTable"
-    >
-      <caption>
-        Ansattoversikt
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Navn</th>
-          <th scope="col">Avdeling</th>
-          <th scope="col">Stilling</th>
-        </tr>
-        <tr>
-          <td width="30%">
-            <hvi-multi-select
-              [options]="navnOptions"
-              placeholder="Alle"
-              searchPlaceholder="Søk navn..."
-              aria-label="Filtrer på navn"
-              aria-controls="filter-tabell"
-              [value]="colFilterTable.getColumnFilterValue('navn')"
-              (selectionChange)="colFilterTable.setColumnFilter('navn', $event)"
-            />
-          </td>
-          <td width="30%">
-            <hvi-multi-select
-              [options]="avdelingOptions"
-              placeholder="Alle"
-              searchPlaceholder="Søk avdeling..."
-              aria-label="Filtrer på avdeling"
-              aria-controls="filter-tabell"
-              [value]="colFilterTable.getColumnFilterValue('avdeling')"
-              (selectionChange)="colFilterTable.setColumnFilter('avdeling', $event)"
-            />
-          </td>
-          <td width="30%">
-            <hvi-multi-select
-              [options]="stillingOptions"
-              placeholder="Alle"
-              searchPlaceholder="Søk stilling..."
-              aria-label="Filtrer på stilling"
-              aria-controls="filter-tabell"
-              [value]="colFilterTable.getColumnFilterValue('stilling')"
-              (selectionChange)="colFilterTable.setColumnFilter('stilling', $event)"
-            />
-          </td>
-        </tr>
-      </thead>
-      <tbody>
-        @for (person of colFilterTable.filteredValue(); track person.id) {
+    <div class="grid items-end gap-x-4 sm:grid-cols-3">
+      <hvi-suggestion-multiple
+        label="Navn"
+        placeholder="Alle"
+        [suggestions]="navn"
+        [value]="valgte(colFilterTable, 'navn')"
+        (valueChange)="colFilterTable.setColumnFilter('navn', $event)"
+      />
+      <hvi-suggestion-multiple
+        label="Avdeling"
+        placeholder="Alle"
+        [suggestions]="avdelinger"
+        [value]="valgte(colFilterTable, 'avdeling')"
+        (valueChange)="colFilterTable.setColumnFilter('avdeling', $event)"
+      />
+      <hvi-suggestion-multiple
+        label="Stilling"
+        placeholder="Alle"
+        [suggestions]="stillinger"
+        [value]="valgte(colFilterTable, 'stilling')"
+        (valueChange)="colFilterTable.setColumnFilter('stilling', $event)"
+      />
+    </div>
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <p class="ds-paragraph" role="status" aria-live="polite" aria-atomic="true">
+        Viser {{ colFilterTable.totalFilteredRecords() }} av
+        {{ colFilterTable.totalRecords() }} rader
+      </p>
+      <button
+        hviButton
+        variant="tertiary"
+        type="button"
+        (click)="colFilterTable.clearAllColumnFilters()"
+      >
+        Nullstill filtre
+      </button>
+    </div>
+    <div hviTableScroll>
+      <table
+        hviTable
+        [value]="data"
+        [columns]="['navn', 'epost', 'avdeling', 'stilling']"
+        zebra
+        #colFilterTable="hviTable"
+      >
+        <caption>
+          Ansattoversikt
+        </caption>
+        <thead>
           <tr>
-            <td>{{ person.navn }}</td>
-            <td>{{ person.avdeling }}</td>
-            <td>{{ person.stilling }}</td>
+            <th scope="col">Navn</th>
+            <th scope="col">Avdeling</th>
+            <th scope="col">Stilling</th>
           </tr>
-        } @empty {
-          <tr>
-            <td colspan="3">Ingen treff</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <button
-      hviButton
-      variant="tertiary"
-      class="mt-2"
-      (click)="colFilterTable.clearAllColumnFilters()"
-    >
-      Nullstill filtre
-    </button>
+        </thead>
+        <tbody>
+          @for (person of colFilterTable.filteredValue(); track person.id) {
+            <tr>
+              <td>{{ person.navn }}</td>
+              <td>{{ person.avdeling }}</td>
+              <td>{{ person.stilling }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3">Ingen treff</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   \`,
 })
 export class TableKolonnefiltreringExampleComponent {
@@ -202,8 +202,12 @@ export class TableKolonnefiltreringExampleComponent {
     'Rekrutterer',
   ];
 
-  navnOptions = this.data.map((p) => ({ label: p.navn, value: p.navn }));
-  avdelingOptions = this.avdelinger.map((a) => ({ label: a, value: a }));
-  stillingOptions = this.stillinger.map((s) => ({ label: s, value: s }));
+  navn = this.data.map((p) => p.navn);
+
+  /** Om en verdi er valgt i filteret for en kolonne */
+  /** Valgte verdier for en kolonne. Bruker samme tomme liste når kolonnen ikke har filter. */
+  valgte(table: HviTable<any>, felt: string): string[] {
+    return table.getColumnFilterValue<string[]>(felt) ?? INGEN_VALGT;
+  }
 }
 `;
