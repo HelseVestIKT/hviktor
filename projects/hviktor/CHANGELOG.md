@@ -4,6 +4,54 @@ Alle vesentlige endringer i `@helsevestikt/hviktor-angular` og `@helsevestikt/hv
 
 Formatet følger [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) og prosjektet bruker [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] – 2026-12-10
+
+### @helsevestikt/hviktor-angular
+
+#### Added
+
+- Fargetyper: `HviColor`, `HviMainColor` og `HviSeverityColor` eksporteres fra pakken. `HviMainColor` er temafargene (`accent`, `brand1`, `brand2`, `brand3`, `neutral`), `HviSeverityColor` er statusfargene (`info`, `success`, `warning`, `danger`), og `HviColor` er begge. Bruk dem når fargen ligger i en variabel, slik at den kan sendes til `color` uten å skrive unionen på nytt:
+
+  ```ts
+  import { HviColor } from '@helsevestikt/hviktor-angular';
+
+  tagColor: HviColor = this.harFeil ? 'danger' : 'success';
+  ```
+
+  Tag og Badge bruker `HviColor` på `color`. Lovlige verdier er de samme som før. ([#439](https://github.com/HelseVestIKT/hviktor/issues/439))
+
+- FileUpload: Ny input `dropzoneActiveText` for teksten i slippområdet mens brukeren drar filer over det.
+
+#### Changed
+
+- Oppdatert `@digdir/designsystemet-css`, `-types` og `-web` til 1.25.0:
+  - I størrelsesmodusen Large er `--ds-size-3`, `-6`, `-9`, `-12`, `-15`, `-18` og `-30` 1px større, slik de er ment å være. En avrundingsfeil gjorde dem 1px for små.
+  - Suggestion: Avstanden mellom feltet og chipsene er `--ds-size-2`.
+  - Popover og Dropdown vises ikke lenger et øyeblikk øverst til venstre før de får riktig plass.
+  - Tooltip flytter seg når teksten endres.
+  - Skrivebeskyttede felt tar ikke imot innhold som slippes på dem.
+- FileUpload: Standardtekstene i slippområdet er endret. Teksten er «Dra filen hit» («Dra filene hit» med `multiple`) og endres til «Slipp filen her» («Slipp filene her») når en fil dras over området. Før var den «Slipp fil her» og «Slipp for å legge til».
+- FileUpload: Knappen for å fjerne en fil viser teksten «Fjern» ved siden av ikonet.
+- Tabell-demoen: Kolonnefiltrering og Komplett eksempel bruker `hvi-suggestion-multiple` i en filterlinje over tabellen.
+
+#### Fixed
+
+- FileUpload: Dra-og-slipp-teksten er ikke lenger koblet til filvelgeren med `aria-describedby`, fordi den ikke er relevant for skjermleser- og tastaturbrukere. `description` og `dropzoneDescription` leses opp som før.
+
+#### Removed
+
+- **Breaking:** MultiSelect (`hvi-multi-select`, `HviMultiSelect`, `HviMultiSelectOption`) er fjernet. Den ble laget for kolonnefiltrering i tabeller, men overlappet med Suggestion og hadde visuelle feil. Bruk `hvi-suggestion-multiple` i en filterlinje over tabellen, eller avkrysningsbokser i en dialog. Dette må du endre:
+  - `options` → `suggestions`. Er `label` og `value` like, kan du sende inn en `string[]`, og da er verdien en `string[]` som før. Med objekter setter du `optionLabel="label"` og `dataKey="value"`, og da er verdien en liste med objekter.
+  - `selectionChange` → `valueChange`. `value`, `formControl`, `ngModel`, `placeholder` og `disabled` virker som før.
+  - `aria-label` → `label` eller `ariaLabel`. `size` → `data-size`. `searchPlaceholder` finnes ikke, fordi feltet selv er søkefeltet.
+  - Ikke legg Suggestion i tabellhodet, for chipsene gjør cellene høye.
+
+  Se migreringsguiden på https://hviktor.no/komponenter/multi-select og eksemplene under kolonnefiltrering på https://hviktor.no/komponenter/table.
+
+### @helsevestikt/hviktor-icons
+
+Ingen endringer i denne releasen.
+
 ## [0.5.3] – 2026-12-04
 
 ### @helsevestikt/hviktor-angular
