@@ -266,7 +266,6 @@ export class TableKolonnefiltreringIDialogExampleComponent {
 
   filterDialogOpen = signal(false);
 
-  /** Om en verdi er valgt i filteret for en kolonne */
   erValgt(table: HviTable<any>, felt: string, verdi: string): boolean {
     return table.getColumnFilterValue<string[]>(felt)?.includes(verdi) ?? false;
   }

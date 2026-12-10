@@ -4,14 +4,17 @@ import {
   HviButton,
   HviInput,
   HviLabel,
-  HviMultiSelect,
   HviPagination,
   HviSearch,
   HviSearchClear,
   HviSortableColumn,
+  HviSuggestionMultiple,
   HviTable,
 } from '@helsevestikt/hviktor-angular';
 import { HviIconChevronDown, HviIconChevronRight } from '@helsevestikt/hviktor-icons';
+
+/** Samme tomme liste hver gang, så Suggestion ikke får en ny verdi ved hver endringsdeteksjon. */
+const INGEN_VALGT: string[] = [];
 
 @Component({
   selector: 'app-table-komplett-eksempel-example',
@@ -22,11 +25,11 @@ import { HviIconChevronDown, HviIconChevronRight } from '@helsevestikt/hviktor-i
     HviIconChevronRight,
     HviInput,
     HviLabel,
-    HviMultiSelect,
     HviPagination,
     HviSearch,
     HviSearchClear,
     HviSortableColumn,
+    HviSuggestionMultiple,
     HviTable,
   ],
   template: \`
@@ -54,7 +57,30 @@ import { HviIconChevronDown, HviIconChevronRight } from '@helsevestikt/hviktor-i
         <button hviSearchClear type="reset" aria-label="Tøm søk"></button>
       </hvi-search>
     </form>
-    <p class="ds-paragraph mt-1 mb-3" role="status" aria-live="polite" aria-atomic="true">
+    <div class="mt-4 grid items-end gap-x-4 sm:grid-cols-3">
+      <hvi-suggestion-multiple
+        label="Navn"
+        placeholder="Alle"
+        [suggestions]="navn"
+        [value]="valgte(fullTable, 'navn')"
+        (valueChange)="fullTable.setColumnFilter('navn', $event)"
+      />
+      <hvi-suggestion-multiple
+        label="Avdeling"
+        placeholder="Alle"
+        [suggestions]="avdelinger"
+        [value]="valgte(fullTable, 'avdeling')"
+        (valueChange)="fullTable.setColumnFilter('avdeling', $event)"
+      />
+      <hvi-suggestion-multiple
+        label="Stilling"
+        placeholder="Alle"
+        [suggestions]="stillinger"
+        [value]="valgte(fullTable, 'stilling')"
+        (valueChange)="fullTable.setColumnFilter('stilling', $event)"
+      />
+    </div>
+    <p class="ds-paragraph mb-3" role="status" aria-live="polite" aria-atomic="true">
       Viser {{ fullTable.totalFilteredRecords() }} av {{ fullTable.totalRecords() }} rader
     </p>
     <table
@@ -98,42 +124,6 @@ import { HviIconChevronDown, HviIconChevronRight } from '@helsevestikt/hviktor-i
               Stilling
             </button>
           </th>
-        </tr>
-        <tr>
-          <td><span class="sr-only">Filter</span></td>
-          <td width="30%">
-            <hvi-multi-select
-              [options]="navnOptions"
-              placeholder="Alle"
-              searchPlaceholder="Søk navn..."
-              aria-label="Filtrer på navn"
-              aria-controls="komplett-tabell"
-              [value]="fullTable.getColumnFilterValue('navn')"
-              (selectionChange)="fullTable.setColumnFilter('navn', $event)"
-            />
-          </td>
-          <td width="30%">
-            <hvi-multi-select
-              [options]="avdelingOptions"
-              placeholder="Alle"
-              searchPlaceholder="Søk avdeling..."
-              aria-label="Filtrer på avdeling"
-              aria-controls="komplett-tabell"
-              [value]="fullTable.getColumnFilterValue('avdeling')"
-              (selectionChange)="fullTable.setColumnFilter('avdeling', $event)"
-            />
-          </td>
-          <td width="30%">
-            <hvi-multi-select
-              [options]="stillingOptions"
-              placeholder="Alle"
-              searchPlaceholder="Søk stilling..."
-              aria-label="Filtrer på stilling"
-              aria-controls="komplett-tabell"
-              [value]="fullTable.getColumnFilterValue('stilling')"
-              (selectionChange)="fullTable.setColumnFilter('stilling', $event)"
-            />
-          </td>
         </tr>
       </thead>
       <tbody>
@@ -313,11 +303,15 @@ export class TableKomplettEksempelExampleComponent {
     'Rekrutterer',
   ];
 
-  navnOptions = this.data.map((p) => ({ label: p.navn, value: p.navn }));
-  avdelingOptions = this.avdelinger.map((a) => ({ label: a, value: a }));
-  stillingOptions = this.stillinger.map((s) => ({ label: s, value: s }));
+  navn = this.data.map((p) => p.navn);
 
   rowsPerPage = signal(5);
+
+  /** Om en verdi er valgt i filteret for en kolonne */
+  /** Valgte verdier for en kolonne. Bruker samme tomme liste når kolonnen ikke har filter. */
+  valgte(table: HviTable<any>, felt: string): string[] {
+    return table.getColumnFilterValue<string[]>(felt) ?? INGEN_VALGT;
+  }
 
   getSortLabel(table: HviTable<any>, field: string, heading: string): string {
     const dir = table.getSortDirection(field);

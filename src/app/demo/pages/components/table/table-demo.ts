@@ -9,12 +9,12 @@ import {
   HviHeading,
   HviInput,
   HviLabel,
-  HviMultiSelect,
   HviPagination,
   HviParagraph,
   HviSearch,
   HviSearchClear,
   HviSortableColumn,
+  HviSuggestionMultiple,
   HviTable,
   HviTableScroll,
   type SortingFn,
@@ -34,6 +34,9 @@ import { TableUtvidbareRaderEnkeltmodusExampleSource } from './code-examples/tab
 import { TableUtvidbareRaderExampleSource } from './code-examples/table.utvidbare-rader.example.source';
 import { TableZebrastriperOgBorderExampleSource } from './code-examples/table.zebrastriper-og-border.example.source';
 
+/** Samme tomme liste hver gang, så Suggestion ikke får en ny verdi ved hver endringsdeteksjon. */
+const INGEN_VALGT: string[] = [];
+
 @Component({
   selector: 'app-table-demo',
   standalone: true,
@@ -48,7 +51,7 @@ import { TableZebrastriperOgBorderExampleSource } from './code-examples/table.ze
     HviSearchClear,
     HviInput,
     HviLabel,
-    HviMultiSelect,
+    HviSuggestionMultiple,
     HviAlert,
     HviParagraph,
     HviDialog,
@@ -71,11 +74,10 @@ import { TableZebrastriperOgBorderExampleSource } from './code-examples/table.ze
           med tastaturet.
         </p>
         <p hviParagraph>
-          Alle eksemplene på denne siden gjør dette, unntatt de med multiselect i tabellhodet.
-          Beholderen klipper innhold som henger utenfor, så nedtrekkslisten kunne blitt kuttet.
-          Bruker du <code>stickyHeader</code>, må beholderen ha en høyde (f.eks.
-          <code>max-height</code>), fordi overskriften da fester seg til toppen av beholderen og
-          ikke til siden.
+          Alle eksemplene på denne siden gjør dette, unntatt det komplette eksempelet, der
+          overskriften fester seg til toppen av siden. Bruker du <code>stickyHeader</code>, må
+          beholderen ha en høyde (f.eks. <code>max-height</code>), fordi overskriften da fester seg
+          til toppen av beholderen og ikke til siden.
         </p>
       </hvi-alert>
 
@@ -333,94 +335,85 @@ import { TableZebrastriperOgBorderExampleSource } from './code-examples/table.ze
       <app-demo-section
         title="Kolonnefiltrering"
         [code]="kolonnefiltreringCode"
-        description="Filtrer på enkeltkolonner med setColumnFilter(). Tabellen eier filtertilstanden, mens du velger selv hvilke kontroller som setter den, f.eks. multi-select i tablehead som her, eller avkrysningsbokser i en sidemeny. Bind kontrollens verdi til getColumnFilterValue() slik at den følger med når filtrene nullstilles. Hver th bør ha en fast bredde for å unngå at multiselecten vokser horisontalt."
+        description="Filtrer på enkeltkolonner med setColumnFilter(). Tabellen eier filtertilstanden, og du velger selv hvilke kontroller som setter den. Les verdien tilbake med getColumnFilterValue(), så følger kontrollene med når filtrene nullstilles. Her ligger hvi-suggestion-multiple i en filterlinje over tabellen. Brukeren kan søke blant alternativene, og valgte filtre vises som chips. Det passer når kolonnene har mange alternativer. Har tabellen mange filtrerbare kolonner, eller skal den brukes på små skjermer, kan filtrene heller ligge i en dialog, som i neste eksempel. Legg ikke Suggestion i tabellhodet, for chipsene gjør cellene høye."
       >
-        <p class="ds-paragraph mb-2" role="status" aria-live="polite" aria-atomic="true">
-          Viser {{ colFilterTable.totalFilteredRecords() }} av
-          {{ colFilterTable.totalRecords() }} rader
-        </p>
-        <table
-          hviTable
-          id="filter-tabell"
-          [value]="data"
-          [columns]="['navn', 'epost', 'avdeling', 'stilling']"
-          zebra
-          #colFilterTable="hviTable"
-        >
-          <caption>
-            Ansattoversikt
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Navn</th>
-              <th scope="col">Avdeling</th>
-              <th scope="col">Stilling</th>
-            </tr>
-            <tr>
-              <td width="30%">
-                <hvi-multi-select
-                  [options]="navnOptions"
-                  placeholder="Alle"
-                  searchPlaceholder="Søk navn..."
-                  aria-label="Filtrer på navn"
-                  aria-controls="filter-tabell"
-                  [value]="colFilterTable.getColumnFilterValue('navn')"
-                  (selectionChange)="colFilterTable.setColumnFilter('navn', $event)"
-                />
-              </td>
-              <td width="30%">
-                <hvi-multi-select
-                  [options]="avdelingOptions"
-                  placeholder="Alle"
-                  searchPlaceholder="Søk avdeling..."
-                  aria-label="Filtrer på avdeling"
-                  aria-controls="filter-tabell"
-                  [value]="colFilterTable.getColumnFilterValue('avdeling')"
-                  (selectionChange)="colFilterTable.setColumnFilter('avdeling', $event)"
-                />
-              </td>
-              <td width="30%">
-                <hvi-multi-select
-                  [options]="stillingOptions"
-                  placeholder="Alle"
-                  searchPlaceholder="Søk stilling..."
-                  aria-label="Filtrer på stilling"
-                  aria-controls="filter-tabell"
-                  [value]="colFilterTable.getColumnFilterValue('stilling')"
-                  (selectionChange)="colFilterTable.setColumnFilter('stilling', $event)"
-                />
-              </td>
-            </tr>
-          </thead>
-          <tbody>
-            @for (person of colFilterTable.filteredValue(); track person.id) {
+        <div class="grid items-end gap-x-4 sm:grid-cols-3">
+          <hvi-suggestion-multiple
+            label="Navn"
+            placeholder="Alle"
+            [suggestions]="navn"
+            [value]="valgte(colFilterTable, 'navn')"
+            (valueChange)="colFilterTable.setColumnFilter('navn', $event)"
+          />
+          <hvi-suggestion-multiple
+            label="Avdeling"
+            placeholder="Alle"
+            [suggestions]="avdelinger"
+            [value]="valgte(colFilterTable, 'avdeling')"
+            (valueChange)="colFilterTable.setColumnFilter('avdeling', $event)"
+          />
+          <hvi-suggestion-multiple
+            label="Stilling"
+            placeholder="Alle"
+            [suggestions]="stillinger"
+            [value]="valgte(colFilterTable, 'stilling')"
+            (valueChange)="colFilterTable.setColumnFilter('stilling', $event)"
+          />
+        </div>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <p class="ds-paragraph" role="status" aria-live="polite" aria-atomic="true">
+            Viser {{ colFilterTable.totalFilteredRecords() }} av
+            {{ colFilterTable.totalRecords() }} rader
+          </p>
+          <button
+            hviButton
+            variant="tertiary"
+            type="button"
+            (click)="colFilterTable.clearAllColumnFilters()"
+          >
+            Nullstill filtre
+          </button>
+        </div>
+        <div hviTableScroll>
+          <table
+            hviTable
+            [value]="data"
+            [columns]="['navn', 'epost', 'avdeling', 'stilling']"
+            zebra
+            #colFilterTable="hviTable"
+          >
+            <caption>
+              Ansattoversikt
+            </caption>
+            <thead>
               <tr>
-                <td>{{ person.navn }}</td>
-                <td>{{ person.avdeling }}</td>
-                <td>{{ person.stilling }}</td>
+                <th scope="col">Navn</th>
+                <th scope="col">Avdeling</th>
+                <th scope="col">Stilling</th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="3">Ingen treff</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        <button
-          hviButton
-          variant="tertiary"
-          class="mt-2"
-          (click)="colFilterTable.clearAllColumnFilters()"
-        >
-          Nullstill filtre
-        </button>
+            </thead>
+            <tbody>
+              @for (person of colFilterTable.filteredValue(); track person.id) {
+                <tr>
+                  <td>{{ person.navn }}</td>
+                  <td>{{ person.avdeling }}</td>
+                  <td>{{ person.stilling }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3">Ingen treff</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </app-demo-section>
 
       <!-- Kolonnefiltrering i dialog -->
       <app-demo-section
         title="Kolonnefiltrering i dialog"
         [code]="kolonnefiltreringIDialogCode"
-        description="Filterkontrollene trenger ikke ligge i tabellen. Her er de avkrysningsbokser i en dialog som åpnes fra siden. Avkrysningsboksene leser verdien sin fra getColumnFilterValue() og setter den med setColumnFilter(), så de holder seg i synk med tabellen, også når filtrene nullstilles utenfor dialogen. Uten multiselect i tabellhodet kan tabellen pakkes inn i hviTableScroll."
+        description="Filterkontrollene trenger ikke ligge i tabellen. Her er de avkrysningsbokser i en dialog som åpnes fra siden. Avkrysningsboksene leser verdien sin fra getColumnFilterValue() og setter den med setColumnFilter(), så de holder seg i synk med tabellen, også når filtrene nullstilles utenfor dialogen."
       >
         <div class="mb-2 flex flex-wrap items-center gap-2">
           <button
@@ -766,7 +759,30 @@ import { TableZebrastriperOgBorderExampleSource } from './code-examples/table.ze
             <button hviSearchClear type="reset" aria-label="Tøm søk"></button>
           </hvi-search>
         </form>
-        <p class="ds-paragraph mt-1 mb-3" role="status" aria-live="polite" aria-atomic="true">
+        <div class="mt-4 grid items-end gap-x-4 sm:grid-cols-3">
+          <hvi-suggestion-multiple
+            label="Navn"
+            placeholder="Alle"
+            [suggestions]="navn"
+            [value]="valgte(fullTable, 'navn')"
+            (valueChange)="fullTable.setColumnFilter('navn', $event)"
+          />
+          <hvi-suggestion-multiple
+            label="Avdeling"
+            placeholder="Alle"
+            [suggestions]="avdelinger"
+            [value]="valgte(fullTable, 'avdeling')"
+            (valueChange)="fullTable.setColumnFilter('avdeling', $event)"
+          />
+          <hvi-suggestion-multiple
+            label="Stilling"
+            placeholder="Alle"
+            [suggestions]="stillinger"
+            [value]="valgte(fullTable, 'stilling')"
+            (valueChange)="fullTable.setColumnFilter('stilling', $event)"
+          />
+        </div>
+        <p class="ds-paragraph mb-3" role="status" aria-live="polite" aria-atomic="true">
           Viser {{ fullTable.totalFilteredRecords() }} av {{ fullTable.totalRecords() }} rader
         </p>
         <table
@@ -810,42 +826,6 @@ import { TableZebrastriperOgBorderExampleSource } from './code-examples/table.ze
                   Stilling
                 </button>
               </th>
-            </tr>
-            <tr>
-              <td><span class="sr-only">Filter</span></td>
-              <td width="30%">
-                <hvi-multi-select
-                  [options]="navnOptions"
-                  placeholder="Alle"
-                  searchPlaceholder="Søk navn..."
-                  aria-label="Filtrer på navn"
-                  aria-controls="komplett-tabell"
-                  [value]="fullTable.getColumnFilterValue('navn')"
-                  (selectionChange)="fullTable.setColumnFilter('navn', $event)"
-                />
-              </td>
-              <td width="30%">
-                <hvi-multi-select
-                  [options]="avdelingOptions"
-                  placeholder="Alle"
-                  searchPlaceholder="Søk avdeling..."
-                  aria-label="Filtrer på avdeling"
-                  aria-controls="komplett-tabell"
-                  [value]="fullTable.getColumnFilterValue('avdeling')"
-                  (selectionChange)="fullTable.setColumnFilter('avdeling', $event)"
-                />
-              </td>
-              <td width="30%">
-                <hvi-multi-select
-                  [options]="stillingOptions"
-                  placeholder="Alle"
-                  searchPlaceholder="Søk stilling..."
-                  aria-label="Filtrer på stilling"
-                  aria-controls="komplett-tabell"
-                  [value]="fullTable.getColumnFilterValue('stilling')"
-                  (selectionChange)="fullTable.setColumnFilter('stilling', $event)"
-                />
-              </td>
             </tr>
           </thead>
           <tbody>
@@ -1042,15 +1022,18 @@ export class TableDemoComponent {
     'Rekrutterer',
   ];
 
-  navnOptions = this.data.map((p) => ({ label: p.navn, value: p.navn }));
-  avdelingOptions = this.avdelinger.map((a) => ({ label: a, value: a }));
-  stillingOptions = this.stillinger.map((s) => ({ label: s, value: s }));
+  navn = this.data.map((p) => p.navn);
 
   rowsPerPage = signal(5);
 
   filterDialogOpen = signal(false);
 
   /** Om en verdi er valgt i filteret for en kolonne */
+  /** Valgte verdier for en kolonne. Bruker samme tomme liste når kolonnen ikke har filter. */
+  valgte(table: HviTable<any>, felt: string): string[] {
+    return table.getColumnFilterValue<string[]>(felt) ?? INGEN_VALGT;
+  }
+
   erValgt(table: HviTable<any>, felt: string, verdi: string): boolean {
     return table.getColumnFilterValue<string[]>(felt)?.includes(verdi) ?? false;
   }

@@ -295,9 +295,7 @@ export const routes: Routes = [
       {
         path: 'komponenter/multi-select',
         loadComponent: () =>
-          import('./demo/pages/components/multi-select/multi-select-demo').then(
-            (m) => m.MultiSelectDemoComponent,
-          ),
+          import('./demo/pages/fjernet/multi-select-fjernet').then((m) => m.MultiSelectFjernetPage),
       },
     ],
   },
