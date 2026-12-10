@@ -369,10 +369,4 @@ export const DEMO_COMPONENTS: DemoComponent[] = [
     hvi: true,
     a11yTested: true,
   },
-  {
-    id: 'multi-select',
-    name: 'MultiSelect',
-    description: 'MultiSelect med søk og flervalg',
-    hvi: true,
-  },
 ].sort((a, b) => a.name.localeCompare(b.name, 'nb'));
