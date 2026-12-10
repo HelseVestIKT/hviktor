@@ -30,7 +30,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.schematics.json",
-    "postbuild": "npx copyfiles schematics/*/schema.json schematics/*/files/** schematics/collection.json schematics/package.json ../../dist/hviktor-lib && node -e \"require('fs').writeFileSync('../../dist/hviktor-lib/.npmignore','')\""
+    "postbuild": "node scripts/copy-schematics.mjs"
   },
   "peerDependencies": {
     "@angular/common": ">=17.3.0 <23.0.0",
