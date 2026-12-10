@@ -66,10 +66,21 @@ describe('HviFileUpload', () => {
     );
   });
 
+  it('kobler ikke dra-og-slipp-teksten til inputen', () => {
+    const { el } = render();
+    const descriptions = Array.from(el.querySelectorAll('[data-field="description"]'));
+
+    expect(el.querySelector('.ds-file-upload')!.textContent).toContain('Dra filen hit');
+    const dragText = descriptions.filter((description) =>
+      description.textContent!.includes('Dra filen hit'),
+    );
+    expect(dragText).toEqual([]);
+  });
+
   it('tilpasser standardtekstene til multiple', () => {
     const { el } = render((host) => host.multiple.set(true));
 
-    expect(el.querySelector('.ds-file-upload')!.textContent).toContain('Slipp filer her');
+    expect(el.querySelector('.ds-file-upload')!.textContent).toContain('Dra filene hit');
     expect(el.querySelector('.ds-button')!.textContent!.trim()).toBe('Velg filer');
   });
 
@@ -136,6 +147,7 @@ describe('HviFileUpload', () => {
 
     const remove = el.querySelector<HTMLButtonElement>('.hvi-file-upload__remove')!;
     expect(remove.getAttribute('aria-label')).toBe('Fjern cv.pdf');
+    expect(remove.textContent!.trim()).toBe('Fjern');
 
     remove.click();
     await fixture.whenStable();
@@ -154,11 +166,13 @@ describe('HviFileUpload', () => {
     const zone = el.querySelector('.ds-file-upload')!;
 
     expect(zone.hasAttribute('data-dragover')).toBe(true);
+    expect(zone.textContent).toContain('Slipp filen her');
 
     input.dispatchEvent(new Event('dragleave'));
     await fixture.whenStable();
 
     expect(zone.hasAttribute('data-dragover')).toBe(false);
+    expect(zone.textContent).toContain('Dra filen hit');
   });
 
   it('åpner ikke filvelgeren og skjuler fjern-knappene når feltet er skrivebeskyttet', async () => {
