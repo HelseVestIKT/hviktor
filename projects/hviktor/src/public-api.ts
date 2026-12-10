@@ -10,6 +10,7 @@ export * from './breadcrumbs';
 export * from './button';
 export * from './card';
 export * from './chip';
+export * from './colors';
 export * from './details';
 export * from './dialog';
 export * from './divider';
