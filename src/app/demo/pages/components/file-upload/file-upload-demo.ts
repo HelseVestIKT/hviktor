@@ -1,6 +1,12 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HviAlert, HviButton, HviFileUpload, HviParagraph } from '@helsevestikt/hviktor-angular';
+import {
+  HviAlert,
+  HviButton,
+  HviFileUpload,
+  HviLink,
+  HviParagraph,
+} from '@helsevestikt/hviktor-angular';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared';
 
 import { FileUploadEgendefinerteTeksterExampleSource } from './code-examples/file-upload.egendefinerte-tekster.example.source';
@@ -21,13 +27,16 @@ import { FileUploadSendeFileneTilEtApiExampleSource } from './code-examples/file
     HviParagraph,
     ReactiveFormsModule,
     HviAlert,
+    HviLink,
   ],
   template: `
     <app-demo-page componentId="file-upload">
       <hvi-alert class="mb-6"
-        >FileUpload er under utvikling og foreløpig ikke tilgjengelig i
-        <code>@helsevestikt/hviktor-angular</code>
-      </hvi-alert>
+        >FileUpload er under utvikling hos
+        <a hviLink href="https://designsystemet.no" target="_blank" rel="noopener noreferrer"
+          >Designsystemet</a
+        >. Dette er vår egen variant, laget med stilene deres.</hvi-alert
+      >
       <!-- Grunnleggende -->
       <app-demo-section
         title="Grunnleggende"
